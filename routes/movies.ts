@@ -3,9 +3,17 @@ import { Movie } from "../models/movie";
 
 export const router = Router();
 
-router.get("/", async (_req: Request, res: Response) => {
+router.get("/", async (req: Request, res: Response) => {
   try {
-    const movies = await Movie.find();
+    const { search, year } = req.query;
+    const query: any = {};
+    if (search){
+      query.title = {$regex: search, $options: "i"}
+    }
+    if(year){
+      query.year = Number(year)
+    }
+    const movies = await Movie.find(query);
     res.json(movies);
   } catch (error: any) {
     res.status(400).json({ message: error.message });
